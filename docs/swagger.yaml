@@ -1,9 +1,16 @@
-basePath: /
+definitions:
+  handler.LoginRequest:
+    properties:
+      password:
+        example: "123"
+        type: string
+      username:
+        example: budi_admin
+        type: string
+    type: object
 host: localhost:8700
 info:
-  contact:
-    email: '[Email Anda]'
-    name: '[Nama Anda / Tim Anda]'
+  contact: {}
   description: |-
     API documentation untuk template Role-Based Access Control (RBAC) di Golang.
     Template ini menyediakan sistem autentikasi dan otorisasi dengan dukungan multi-role (Admin, User, Guest) menggunakan JWT.
@@ -14,7 +21,117 @@ info:
     3. Masukkan token dengan format: Bearer <spasi> <token Anda>.
   title: Go RBAC Template API
   version: "1.0"
-paths: {}
+paths:
+  /admin/pages/{id}:
+    delete:
+      description: Endpoint ini sangat sensitif. Hanya user dengan role "admin" yang
+        diizinkan untuk menghapus data.
+      parameters:
+      - description: ID Artikel yang akan dihapus
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Artikel berhasil dihapus
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden - Bukan Admin
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Halaman (Khusus Admin)
+      tags:
+      - Admin
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint autentikasi untuk memverifikasi kredensial user. Jika
+        berhasil, mengembalikan JWT token yang berisi informasi data diri dan "Roles"
+        untuk digunakan pada endpoint yang diamankan oleh middleware RBAC.
+      parameters:
+      - description: Payload Kredensial User
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil login, mengembalikan token dan roles
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request - Format JSON salah atau kredensial tidak cocok
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error - Gagal membuat token JWT
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login User & Dapatkan Token
+      tags:
+      - Auth
+  /public/pages:
+    get:
+      description: Endpoint ini bisa diakses oleh siapa saja (guest) tanpa perlu token
+        JWT.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil mendapatkan akses publik
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Akses Halaman Publik
+      tags:
+      - Public
+  /user/pages:
+    post:
+      description: Endpoint ini membutuhkan token. Hanya user dengan role "user" atau
+        "admin" yang diizinkan.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Menampilkan pesan sukses beserta username
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized - Token tidak valid/tidak ada
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden - Role tidak sesuai
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Buat Halaman User
+      tags:
+      - User
 securityDefinitions:
   BearerAuth:
     description: 'Masukkan token JWT dengan format: Bearer {token}'

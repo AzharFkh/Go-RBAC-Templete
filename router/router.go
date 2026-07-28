@@ -5,10 +5,16 @@ import (
 	"rbac-apply/middleware"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+	_ "rbac-apply/docs"
 )
 
 func SetupRouter() *gin.Engine {
 	r := gin.Default()
+
+	// untuk swagger
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	r.POST("/login", handler.LoginHandler)
 

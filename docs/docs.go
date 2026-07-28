@@ -9,15 +9,187 @@ const docTemplate = `{
     "info": {
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
-        "contact": {
-            "name": "[Nama Anda / Tim Anda]",
-            "email": "[Email Anda]"
-        },
+        "contact": {},
         "version": "{{.Version}}"
     },
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
-    "paths": {},
+    "paths": {
+        "/admin/pages/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Endpoint ini sangat sensitif. Hanya user dengan role \"admin\" yang diizinkan untuk menghapus data.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Hapus Halaman (Khusus Admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID Artikel yang akan dihapus",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Artikel berhasil dihapus",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - Bukan Admin",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/login": {
+            "post": {
+                "description": "Endpoint autentikasi untuk memverifikasi kredensial user. Jika berhasil, mengembalikan JWT token yang berisi informasi data diri dan \"Roles\" untuk digunakan pada endpoint yang diamankan oleh middleware RBAC.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login User \u0026 Dapatkan Token",
+                "parameters": [
+                    {
+                        "description": "Payload Kredensial User",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.LoginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil login, mengembalikan token dan roles",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request - Format JSON salah atau kredensial tidak cocok",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error - Gagal membuat token JWT",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/public/pages": {
+            "get": {
+                "description": "Endpoint ini bisa diakses oleh siapa saja (guest) tanpa perlu token JWT.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Akses Halaman Publik",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mendapatkan akses publik",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/user/pages": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Endpoint ini membutuhkan token. Hanya user dengan role \"user\" atau \"admin\" yang diizinkan.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Buat Halaman User",
+                "responses": {
+                    "200": {
+                        "description": "Menampilkan pesan sukses beserta username",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized - Token tidak valid/tidak ada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden - Role tidak sesuai",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "handler.LoginRequest": {
+            "type": "object",
+            "properties": {
+                "password": {
+                    "type": "string",
+                    "example": "123"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "budi_admin"
+                }
+            }
+        }
+    },
     "securityDefinitions": {
         "BearerAuth": {
             "description": "Masukkan token JWT dengan format: Bearer {token}",
@@ -32,7 +204,7 @@ const docTemplate = `{
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
 	Host:             "localhost:8700",
-	BasePath:         "/",
+	BasePath:         "",
 	Schemes:          []string{},
 	Title:            "Go RBAC Template API",
 	Description:      "API documentation untuk template Role-Based Access Control (RBAC) di Golang.\nTemplate ini menyediakan sistem autentikasi dan otorisasi dengan dukungan multi-role (Admin, User, Guest) menggunakan JWT.\n\nCara menggunakan autentikasi pada Swagger:\n1. Login menggunakan endpoint auth untuk mendapatkan token.\n2. Klik tombol \"Authorize\" di atas.\n3. Masukkan token dengan format: Bearer <spasi> <token Anda>.",

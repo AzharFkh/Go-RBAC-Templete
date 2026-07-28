@@ -11,10 +11,20 @@ import (
 )
 
 type LoginRequest struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
+	Username string `json:"username" example:"budi_admin"`
+	Password string `json:"password" example:"123"`
 }
 
+// @Summary     Login User & Dapatkan Token
+// @Description Endpoint autentikasi untuk memverifikasi kredensial user. Jika berhasil, mengembalikan JWT token yang berisi informasi data diri dan "Roles" untuk digunakan pada endpoint yang diamankan oleh middleware RBAC.
+// @Tags        Auth
+// @Accept      json
+// @Produce     json
+// @Param       request body LoginRequest true "Payload Kredensial User"
+// @Success     200 {object} map[string]interface{} "Berhasil login, mengembalikan token dan roles"
+// @Failure     400 {object} map[string]interface{} "Bad Request - Format JSON salah atau kredensial tidak cocok"
+// @Failure     500 {object} map[string]interface{} "Internal Server Error - Gagal membuat token JWT"
+// @Router      /login [post]
 func LoginHandler(c *gin.Context) {
 	var req LoginRequest
 
