@@ -18,7 +18,7 @@ info:
     Cara menggunakan autentikasi pada Swagger:
     1. Login menggunakan endpoint auth untuk mendapatkan token.
     2. Klik tombol "Authorize" di atas.
-    3. Masukkan token dengan format: Bearer <spasi> <token Anda>.
+    3. Masukkan token dengan format: Bearer {spasi} {token}.
   title: Go RBAC Template API
   version: "1.0"
 paths:

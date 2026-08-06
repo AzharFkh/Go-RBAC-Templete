@@ -14,7 +14,7 @@ import (
 // @description     Cara menggunakan autentikasi pada Swagger:
 // @description     1. Login menggunakan endpoint auth untuk mendapatkan token.
 // @description     2. Klik tombol "Authorize" di atas.
-// @description     3. Masukkan token dengan format: Bearer <spasi> <token Anda>.
+// @description     3. Masukkan token dengan format: Bearer {spasi} {token}.
 
 // @host            localhost:8700
 // @BasePath        
