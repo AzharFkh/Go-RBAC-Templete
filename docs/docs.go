@@ -207,7 +207,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "",
 	Schemes:          []string{},
 	Title:            "Go RBAC Template API",
-	Description:      "API documentation untuk template Role-Based Access Control (RBAC) di Golang.\nTemplate ini menyediakan sistem autentikasi dan otorisasi dengan dukungan multi-role (Admin, User, Guest) menggunakan JWT.\n\nCara menggunakan autentikasi pada Swagger:\n1. Login menggunakan endpoint auth untuk mendapatkan token.\n2. Klik tombol \"Authorize\" di atas.\n3. Masukkan token dengan format: Bearer <spasi> <token Anda>.",
+	Description:      "API documentation untuk template Role-Based Access Control (RBAC) di Golang.\nTemplate ini menyediakan sistem autentikasi dan otorisasi dengan dukungan multi-role (Admin, User, Guest) menggunakan JWT.\n\nCara menggunakan autentikasi pada Swagger:\n1. Login menggunakan endpoint auth untuk mendapatkan token.\n2. Klik tombol \"Authorize\" di atas.\n3. Masukkan token dengan format: Bearer {spasi} {token}.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

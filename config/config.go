@@ -10,7 +10,7 @@ import (
 )
 
 var DB *gorm.DB
-var JWTKey = []byte("kunci_rahasia_super_aman")
+var JWTKey = []byte(os.Getenv("JWT_KEY")) 
 
 func LoadEnv() {
 	err := godotenv.Load()
