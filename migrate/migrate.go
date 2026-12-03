@@ -12,7 +12,7 @@ func main() {
 	config.LoadEnv()
 	config.ConnectDB()
 
-	err := config.DB.AutoMigrate(&models.User{}, &models.Role{})
+	err := config.DB.AutoMigrate(&models.User{}, &models.Role{}, &models.Permission{})
 
 	if err != nil {
 		log.Fatal("Failed to connect to database")

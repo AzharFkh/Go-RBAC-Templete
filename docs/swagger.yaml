@@ -1,12 +1,99 @@
 definitions:
+  handler.CreatePermissionRequest:
+    properties:
+      description:
+        example: Mengubah halaman
+        type: string
+      name:
+        example: pages:update
+        type: string
+    required:
+    - name
+    type: object
+  handler.CreateRoleRequest:
+    properties:
+      name:
+        example: editor
+        type: string
+      permissions:
+        example:
+        - pages:read
+        - pages:create
+        items:
+          type: string
+        type: array
+    required:
+    - name
+    type: object
+  handler.CreateUserRequest:
+    properties:
+      password:
+        example: rahasia123
+        type: string
+      roles:
+        example:
+        - user
+        items:
+          type: string
+        type: array
+      username:
+        example: siti_editor
+        type: string
+    required:
+    - password
+    - username
+    type: object
   handler.LoginRequest:
     properties:
       password:
-        example: "123"
+        example: password
         type: string
       username:
-        example: budi_admin
+        example: admin
         type: string
+    type: object
+  handler.UpdatePermissionRequest:
+    properties:
+      description:
+        example: Mengubah konten halaman
+        type: string
+      name:
+        example: pages:update
+        type: string
+    required:
+    - name
+    type: object
+  handler.UpdateRolePermissionsRequest:
+    properties:
+      permissions:
+        example:
+        - pages:read
+        - pages:create
+        - pages:delete
+        items:
+          type: string
+        type: array
+    required:
+    - permissions
+    type: object
+  handler.UpdateRoleRequest:
+    properties:
+      name:
+        example: senior_editor
+        type: string
+    required:
+    - name
+    type: object
+  handler.UpdateUserRolesRequest:
+    properties:
+      roles:
+        example:
+        - editor
+        items:
+          type: string
+        type: array
+    required:
+    - roles
     type: object
 host: localhost:8700
 info:
@@ -55,6 +142,478 @@ paths:
       summary: Hapus Halaman (Khusus Admin)
       tags:
       - Admin
+  /iam/me:
+    get:
+      description: Mengembalikan informasi user yang sedang login beserta daftar role
+        dan permission efektifnya.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil mengambil permission user
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Cek Permission User Saat Ini
+      tags:
+      - IAM
+  /iam/permissions:
+    get:
+      description: Menampilkan seluruh permission yang tersedia di sistem. Membutuhkan
+        permission "iam:read".
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Daftar permission
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List Semua Permission
+      tags:
+      - IAM
+    post:
+      consumes:
+      - application/json
+      description: Menambahkan permission baru ke sistem. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: Payload Permission Baru
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreatePermissionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Permission berhasil dibuat
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Buat Permission Baru
+      tags:
+      - IAM
+  /iam/permissions/{id}:
+    delete:
+      description: Menghapus permission beserta relasinya pada role lalu meng-invalidate
+        cache. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: Permission ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Permission berhasil dihapus
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Permission tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Permission
+      tags:
+      - IAM
+    put:
+      consumes:
+      - application/json
+      description: Memperbarui nama atau deskripsi permission lalu meng-invalidate
+        cache. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: Permission ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload Update Permission
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdatePermissionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Permission berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Permission tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Permission
+      tags:
+      - IAM
+  /iam/roles:
+    get:
+      description: Menampilkan seluruh role beserta daftar permission-nya. Membutuhkan
+        permission "iam:read".
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Daftar role
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List Semua Role
+      tags:
+      - IAM
+    post:
+      consumes:
+      - application/json
+      description: Membuat role baru dan langsung menetapkan permission-nya. Membutuhkan
+        permission "iam:manage".
+      parameters:
+      - description: Payload Role Baru
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Role berhasil dibuat
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Buat Role Baru
+      tags:
+      - IAM
+  /iam/roles/{id}:
+    delete:
+      description: Menghapus role beserta relasinya pada user dan permission lalu
+        meng-invalidate cache. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: Role ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Role berhasil dihapus
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Role tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Role
+      tags:
+      - IAM
+    put:
+      consumes:
+      - application/json
+      description: Memperbarui nama role. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: Role ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload Update Role
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Role berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Role tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Nama Role
+      tags:
+      - IAM
+  /iam/roles/{id}/permissions:
+    put:
+      consumes:
+      - application/json
+      description: Mengganti daftar permission pada suatu role lalu meng-invalidate
+        permission cache. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: Role ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Daftar nama permission
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateRolePermissionsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Permission role berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Role tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Permission Milik Role
+      tags:
+      - IAM
+  /iam/users:
+    get:
+      description: Menampilkan daftar user beserta role dan permission-nya. Membutuhkan
+        permission "iam:read".
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Daftar user
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List Semua User
+      tags:
+      - IAM
+    post:
+      consumes:
+      - application/json
+      description: Membuat user baru dengan password ter-hash bcrypt dan menetapkan
+        role awalnya. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: Payload User Baru
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User berhasil dibuat
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Buat User Baru
+      tags:
+      - IAM
+  /iam/users/{id}:
+    delete:
+      description: Menghapus user beserta relasi role-nya dan meng-invalidate cache
+        user tersebut. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User berhasil dihapus
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: User tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus User
+      tags:
+      - IAM
+  /iam/users/{id}/roles:
+    put:
+      consumes:
+      - application/json
+      description: Mengganti daftar role milik user tertentu lalu meng-invalidate
+        cache user tersebut. Membutuhkan permission "iam:manage".
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Daftar nama role
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateUserRolesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Role user berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: User tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Role Milik User
+      tags:
+      - IAM
   /login:
     post:
       consumes:
@@ -90,6 +649,65 @@ paths:
       summary: Login User & Dapatkan Token
       tags:
       - Auth
+  /pages:
+    get:
+      description: Contoh endpoint sederhana yang membutuhkan permission "pages:read".
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil mengakses halaman terproteksi
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden - Tidak punya permission pages:read
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Contoh Endpoint Read Terproteksi Permission
+      tags:
+      - Pages (Contoh Permission)
+  /pages/{id}:
+    put:
+      description: Contoh endpoint yang bisa diakses jika user punya permission "pages:update"
+        ATAU "pages:create".
+      parameters:
+      - description: ID Halaman
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Halaman berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Contoh Endpoint Update (Logika OR Permission)
+      tags:
+      - Pages (Contoh Permission)
   /public/pages:
     get:
       description: Endpoint ini bisa diakses oleh siapa saja (guest) tanpa perlu token

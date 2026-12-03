@@ -3,6 +3,7 @@ package handler
 import (
 	"net/http"
 	"rbac-apply/config"
+	"rbac-apply/iam"
 	"rbac-apply/models"
 	"time"
 
@@ -11,8 +12,8 @@ import (
 )
 
 type LoginRequest struct {
-	Username string `json:"username" example:"budi_admin"`
-	Password string `json:"password" example:"123"`
+	Username string `json:"username" example:"admin"`
+	Password string `json:"password" example:"password"`
 }
 
 // @Summary     Login User & Dapatkan Token
@@ -36,10 +37,16 @@ func LoginHandler(c *gin.Context) {
 	}
 	var user models.User
 
-	// logic untuk login (gunakan bcrypt)
-	if err := config.DB.Preload("Roles").Where("username = ? AND password = ?", req.Username, req.Password).First(&user).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "User name or password is incorrect",
+	// Verifikasi user & password menggunakan bcrypt
+	if err := config.DB.Preload("Roles.Permissions").Where("username = ?", req.Username).First(&user).Error; err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "Username or password is incorrect",
+		})
+		return
+	}
+	if !iam.CheckPassword(user.Password, req.Password) {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "Username or password is incorrect",
 		})
 		return
 	}
@@ -50,9 +57,13 @@ func LoginHandler(c *gin.Context) {
 		roleNames = append(roleNames, role.Name)
 	}
 
+	permissions := iam.ExtractUniquePermissions(user.Roles)
+	iam.Cache.Set(user.ID, permissions)
+
 	expiration := time.Now().Add(time.Hour)
 
 	claims := &models.JWTClaim{
+		UserID:   user.ID,
 		Username: user.Username,
 		Roles:    roleNames,
 		RegisteredClaims: jwt.RegisteredClaims{
@@ -71,8 +82,9 @@ func LoginHandler(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"username": user.Username,
-		"token":    tokenString,
-		"roles":    roleNames,
+		"username":    user.Username,
+		"token":       tokenString,
+		"roles":       roleNames,
+		"permissions": permissions,
 	})
 }

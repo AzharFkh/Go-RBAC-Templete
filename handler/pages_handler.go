@@ -51,3 +51,42 @@ func DeletePages(c *gin.Context) {
 		"id":      id,
 	})
 }
+
+// @Summary     Contoh Endpoint Read Terproteksi Permission
+// @Description Contoh endpoint sederhana yang membutuhkan permission "pages:read".
+// @Tags        Pages (Contoh Permission)
+// @Produce     json
+// @Security    BearerAuth
+// @Success     200 {object} map[string]interface{} "Berhasil mengakses halaman terproteksi"
+// @Failure     401 {object} map[string]interface{} "Unauthorized"
+// @Failure     403 {object} map[string]interface{} "Forbidden - Tidak punya permission pages:read"
+// @Router      /pages [get]
+func GetProtectedPages(c *gin.Context) {
+	username, _ := c.Get("username")
+	perms, _ := c.Get("permissions")
+	c.JSON(http.StatusOK, gin.H{
+		"message":     "berhasil mengakses resource pages",
+		"accessed_by": username,
+		"permissions": perms,
+	})
+}
+
+// @Summary     Contoh Endpoint Update (Logika OR Permission)
+// @Description Contoh endpoint yang bisa diakses jika user punya permission "pages:update" ATAU "pages:create".
+// @Tags        Pages (Contoh Permission)
+// @Produce     json
+// @Param       id path string true "ID Halaman"
+// @Security    BearerAuth
+// @Success     200 {object} map[string]interface{} "Halaman berhasil diperbarui"
+// @Failure     401 {object} map[string]interface{} "Unauthorized"
+// @Failure     403 {object} map[string]interface{} "Forbidden"
+// @Router      /pages/{id} [put]
+func UpdatePages(c *gin.Context) {
+	id := c.Param("id")
+	username, _ := c.Get("username")
+	c.JSON(http.StatusOK, gin.H{
+		"message":    "halaman diperbarui oleh " + username.(string),
+		"id":         id,
+		"checked_by": "PermissionAnyMiddleware(pages:update OR pages:create)",
+	})
+}

@@ -17,6 +17,7 @@ func LoadEnv() {
 	if err != nil {
 		log.Fatal("Failed to get .env")
 	}
+	JWTKey = []byte(os.Getenv("JWT_KEY"))
 }
 
 func ConnectDB() {
